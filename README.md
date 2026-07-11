@@ -155,10 +155,10 @@ matrix above and interleaved timing medians:
 
 | workload | valueKey | valueHash | object-hash | hash-it | node-object-hash | hash-sum |
 |---|---:|---:|---:|---:|---:|---:|
-| small POJO | 0.57µs | 0.69µs | 10.49µs | **0.55µs** | 0.94µs | 1.60µs |
-| 1k-node tree | **293.41µs** | 393.07µs | 3,883.00µs | 307.76µs | 328.92µs | 1,123.63µs |
-| 10k-element array | **207.16µs** | 317.02µs | 1,022.61µs | 289.46µs | 721.25µs | 2,099.94µs |
-| Set-heavy value | 89.21µs | 102.25µs | 769.24µs | 128.78µs | **82.99µs** | 0.23µs *(wrong)* |
+| small POJO | 0.55µs | 0.68µs | 10.54µs | **0.53µs** | 0.95µs | 1.57µs |
+| 1k-node tree | **300.57µs** | 379.88µs | 3,883.08µs | 309.32µs | 323.07µs | 1,117.50µs |
+| 10k-element array | **213.46µs** | 318.20µs | 1,071.13µs | 271.54µs | 717.65µs | 2,037.00µs |
+| Set-heavy value | 90.10µs | 103.57µs | 760.35µs | 128.14µs | **82.03µs** | 0.23µs *(wrong)* |
 
 Measured on Node 24.13.1, Apple M5 Max. This was an interactive machine;
 background applications were not disabled. hash-sum's apparent Set win is a

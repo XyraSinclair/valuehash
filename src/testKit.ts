@@ -87,9 +87,10 @@ export function randomOrderedCycle(random: () => number): unknown {
         i % 2 === 0 ? { label: integer(random, 5) } : [integer(random, 5)]
     )
     for (let i = 0; i < nodes.length; i++) {
+        const node = nodes[i]
         const target = nodes[integer(random, nodes.length)]
-        if (Array.isArray(nodes[i])) nodes[i].push(target)
-        else nodes[i].next = target
+        if (Array.isArray(node)) node.push(target)
+        else node.next = target
     }
     return nodes[0]
 }

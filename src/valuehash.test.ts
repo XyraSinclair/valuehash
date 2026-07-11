@@ -157,9 +157,11 @@ describe('golden property fuzz', () => {
         for (let i = 0; i < 1_500; i++) {
             const value = i % 5 === 0 ? randomOrderedCycle(random) : randomTree(random)
             const clone = shuffledClone(value, random)
+            const key = valueKey(value)
             expect(isoEqual(value, clone), `isoEqual clone at seed step ${i}`).toBe(true)
-            expect(valueKey(value), `canonical clone key at seed step ${i}`).toBe(valueKey(clone))
-            expect(valueKey(value), `stable key at seed step ${i}`).toBe(valueKey(value))
+            expect(key, `canonical clone key at seed step ${i}`).toBe(valueKey(clone))
+            expect(key, `stable key at seed step ${i}`).toBe(valueKey(value))
+            expect(JSON.parse(JSON.stringify(key)), `JSON-safe key at seed step ${i}`).toBe(key)
         }
     })
 

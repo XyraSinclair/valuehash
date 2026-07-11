@@ -1,0 +1,58 @@
+{
+    "name": "valuehash",
+    "version": "0.1.0",
+    "description": "Exact canonical value keys for JavaScript, with an optional compact 32-bit hash.",
+    "keywords": [
+        "canonical",
+        "structural",
+        "serialize",
+        "hash",
+        "value",
+        "key",
+        "deduplicate",
+        "cyclic",
+        "set",
+        "map"
+    ],
+    "license": "MIT",
+    "author": "Xyra Sinclair",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/XyraSinclair/valuehash.git"
+    },
+    "type": "module",
+    "sideEffects": false,
+    "exports": {
+        ".": {
+            "types": "./dist/index.d.ts",
+            "import": "./dist/index.js"
+        }
+    },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "files": [
+        "dist",
+        "DESIGN.md"
+    ],
+    "engines": {
+        "node": ">=18"
+    },
+    "scripts": {
+        "build": "tsc -p tsconfig.build.json",
+        "test": "vitest run",
+        "bench": "BENCH=1 vitest run src/valuehash.bench.test.ts",
+        "release": "npm publish --access public",
+        "prepublishOnly": "npm run test && npm run build"
+    },
+    "devDependencies": {
+        "@types/node": "^26.1.0",
+        "cyclebench": "file:../cyclebench",
+        "hash-it": "^6.0.0",
+        "hash-sum": "^2.0.0",
+        "isoequal": "^0.1.0",
+        "node-object-hash": "^3.0.0",
+        "object-hash": "^3.0.0",
+        "typescript": "^5.5.0",
+        "vitest": "^1.6.0"
+    }
+}

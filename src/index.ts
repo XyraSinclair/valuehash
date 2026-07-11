@@ -19,9 +19,9 @@ export function valueHash(value: unknown): number {
     const key = valueKey(value)
     let hash = 0x811c9dc5
     for (let i = 0; i < key.length; i++) {
-        const unit = key.charCodeAt(i)
-        hash = Math.imul(hash ^ (unit & 0xff), 0x01000193)
-        hash = Math.imul(hash ^ (unit >>> 8), 0x01000193)
+        // valueKey output is ASCII-only, so each code unit is exactly one
+        // UTF-8 byte and this is the standard bytewise FNV-1a recurrence.
+        hash = Math.imul(hash ^ key.charCodeAt(i), 0x01000193)
     }
     return hash >>> 0
 }

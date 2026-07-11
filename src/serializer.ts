@@ -141,6 +141,15 @@ function bytes(value: ArrayBuffer | ArrayBufferView): string {
     return out
 }
 
+function typedArrayContent(value: ArrayBufferView, name: string): string {
+    if (name === 'Float32Array' || name === 'Float64Array') {
+        let out = ''
+        for (const item of value as Float32Array | Float64Array) out += record('n', numberPayload(item))
+        return record('f', out)
+    }
+    return record('b', bytes(value))
+}
+
 function sortedProperties(value: object, context: Context): string {
     const keys = objectKeys(value).sort()
     let out = ''
@@ -232,7 +241,7 @@ function composite(value: object, context: Context): string {
         if (value instanceof DataView) throw unsupported('DataView')
         const name = typedArrayNames.get(prototype)
         if (name === undefined) throw unsupported('TypedArray subclass with an unknown prototype')
-        return record('v', stringRecord(name) + record('b', bytes(value)))
+        return record('v', stringRecord(name) + typedArrayContent(value, name))
     }
 
     if (value instanceof WeakMap) throw unsupported('WeakMap')

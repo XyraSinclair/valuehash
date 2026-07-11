@@ -143,6 +143,17 @@ describe('unsupported values and lossy hashing', () => {
         ['class', () => valueKey(new (class Unknown {})())],
     ])('throws for %s', (_name, run) => expect(run).toThrow(/unsupported value/))
 
+    it.each([
+        ['fake Set', () => valueKey(Object.create(Set.prototype) as object)],
+        ['fake Map', () => valueKey(Object.create(Map.prototype) as object)],
+        ['fake Date', () => valueKey(Object.create(Date.prototype) as object)],
+        ['fake RegExp', () => valueKey(Object.create(RegExp.prototype) as object)],
+        ['fake boxed Number', () => valueKey(Object.create(Number.prototype) as object)],
+    ])(
+        'a built-in prototype without internal slots throws the CONTRACT error for %s (review #4)',
+        (_name, run) => expect(run).toThrow(/unsupported value/)
+    )
+
     it('returns a stable unsigned 32-bit FNV-1a digest', () => {
         const first = valueHash({ b: 2, a: 1 })
         expect(first).toBe(valueHash({ a: 1, b: 2 }))

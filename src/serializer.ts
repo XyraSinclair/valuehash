@@ -127,6 +127,19 @@ function unorderedCycle(): TypeError {
     )
 }
 
+/* An object can carry a built-in prototype without the matching internal
+ * slots (Object.create(Set.prototype), a fake Date) — the intrinsic then
+ * throws an engine-internal TypeError. Convert that to the documented
+ * unsupported() contract instead of leaking "called on incompatible
+ * receiver". */
+function intrinsicOf<T>(fn: () => T): T {
+    try {
+        return fn()
+    } catch {
+        throw unsupported('an object with a built-in prototype but missing internal slots')
+    }
+}
+
 function bytes(value: ArrayBuffer | ArrayBufferView): string {
     let view: Uint8Array
     try {
@@ -219,28 +232,38 @@ function composite(value: object, context: Context): string {
     if (prototype === null) return record('O', objectBody(value as Record<string, unknown>, context))
     if (prototype === ARRAY_PROTOTYPE && Array.isArray(value)) return record('a', arrayBody(value, context))
     if (prototype === SET_PROTOTYPE) {
-        const members = unorderedItems(setValues.call(value) as IterableIterator<unknown>, context)
+        const values = intrinsicOf(() => setValues.call(value) as IterableIterator<unknown>)
+        const members = unorderedItems(values, context)
         return record('S', sortedProperties(value, context) + members)
     }
     if (prototype === MAP_PROTOTYPE) {
+        intrinsicOf(() => mapEntries.call(value)) // slot probe before any recursion
         return record('M', sortedProperties(value, context) + unorderedMap(value as Map<unknown, unknown>, context))
     }
-    if (prototype === DATE_PROTOTYPE) return record('d', numberPayload(dateValueOf.call(value)))
+    if (prototype === DATE_PROTOTYPE) return record('d', numberPayload(intrinsicOf(() => dateValueOf.call(value))))
     if (prototype === REGEXP_PROTOTYPE) {
-        return record('r', stringRecord(regexpSource.call(value)) + stringRecord(regexpFlags.call(value)))
+        return record(
+            'r',
+            stringRecord(intrinsicOf(() => regexpSource.call(value))) +
+                stringRecord(intrinsicOf(() => regexpFlags.call(value)))
+        )
     }
     if (prototype === ARRAY_BUFFER_PROTOTYPE) return record('b', bytes(value as ArrayBuffer))
-    if (prototype === NUMBER_PROTOTYPE) return record('x', record('n', numberPayload(numberValueOf.call(value))))
-    if (prototype === STRING_PROTOTYPE) return record('x', stringRecord(stringValueOf.call(value)))
+    if (prototype === NUMBER_PROTOTYPE)
+        return record('x', record('n', numberPayload(intrinsicOf(() => numberValueOf.call(value)))))
+    if (prototype === STRING_PROTOTYPE) return record('x', stringRecord(intrinsicOf(() => stringValueOf.call(value))))
     if (prototype === BOOLEAN_PROTOTYPE) {
-        return record('x', record(booleanValueOf.call(value) ? 't' : 'f'))
+        return record('x', record(intrinsicOf(() => booleanValueOf.call(value)) ? 't' : 'f'))
     }
-    if (prototype === BIGINT_PROTOTYPE) return record('x', record('i', String(bigintValueOf.call(value))))
+    if (prototype === BIGINT_PROTOTYPE)
+        return record('x', record('i', String(intrinsicOf(() => bigintValueOf.call(value)))))
 
     if (ArrayBuffer.isView(value)) {
         if (value instanceof DataView) throw unsupported('DataView')
         const name = typedArrayNames.get(prototype)
-        if (name === undefined) throw unsupported('TypedArray subclass with an unknown prototype')
+        // e.g. Float16Array (a first-class built-in on newer engines this
+        // version does not yet key) — sound to refuse, honest to name it.
+        if (name === undefined) throw unsupported('an ArrayBuffer view this version does not key (e.g. Float16Array)')
         return record('v', stringRecord(name) + typedArrayContent(value, name))
     }
 

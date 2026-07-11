@@ -1,4 +1,3 @@
-import { compare } from 'cyclebench'
 import hashIt from 'hash-it'
 import hashSum from 'hash-sum'
 import nodeObjectHash from 'node-object-hash'
@@ -126,6 +125,12 @@ const workloads: Array<[string, unknown]> = [
 
 describe.skipIf(process.env.BENCH !== '1')('ecosystem receipts', () => {
     it('prints correctness and cyclebench speed tables', async () => {
+        // Imported lazily (with @vite-ignore, which stops Vite's transform-
+        // time resolution) so plain `npm test` never loads cyclebench — a
+        // file:../ sibling devDependency a fresh clone or CI won't have
+        // built. skipIf gates execution, not the module graph.
+        const { compare } = (await import(/* @vite-ignore */ 'cyclebench')) as
+            typeof import('cyclebench')
         const correctness = printCorrectness()
         expect(correctness.every((row) => row[1] === '✓' || row[1] === '△ throws by design')).toBe(true)
 

@@ -42,7 +42,7 @@ the exact boundary.
 
 ## The golden property
 
-For supported values, modulo the sharing caveat below, the intended contract
+For supported values, modulo the two caveats below, the intended contract
 is both directions:
 
 ```ts
@@ -54,7 +54,7 @@ Primitives use SameValue: `NaN` equals `NaN`, while `-0` differs from `0`.
 Objects ignore property insertion order, Sets and Maps ignore insertion order,
 and sparse holes differ from stored `undefined`.
 
-The deliberate caveat is **sharing**. isoequal decides sharing-sensitive graph
+The first deliberate caveat is **sharing**. isoequal decides sharing-sensitive graph
 isomorphism; valuehash decides the coarser unfolding structure. A reference
 reached again outside the current ancestor path is serialized again:
 
@@ -67,6 +67,19 @@ isoEqual([x, x], [{}, {}])              // false
 That is necessary for a generally useful value key: incidental memoization or
 subtree reuse should not change it. Active cycles still use canonical
 path-relative back-references.
+
+The second deliberate caveat is **class erasure for declared-unordered
+iterables**: anything speaking the protocol is keyed as the multiset of its
+iterated members, with its concrete class projected away — so a marked
+`Bag([2, 1])` and a `Set([1, 2])`-shaped twin from a different class get
+the same key, while isoequal (which checks prototype identity first)
+distinguishes them. This is the protocol's point — the key names the
+*contents*, not the wrapper — but it means the reverse implication holds
+only up to that projection. Two more sharp edges of the protocol: member
+iteration must be repeatable (a one-shot generator drains on the first
+key and produces a different key next time), and integer-typed TypedArrays
+are keyed by their underlying bytes, which follow platform endianness
+(little-endian on effectively all modern targets).
 
 ## Supported values
 

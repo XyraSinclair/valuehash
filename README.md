@@ -75,11 +75,12 @@ iterated members, with its concrete class projected away — so a marked
 the same key, while isoequal (which checks prototype identity first)
 distinguishes them. This is the protocol's point — the key names the
 *contents*, not the wrapper — but it means the reverse implication holds
-only up to that projection. Two more sharp edges of the protocol: member
-iteration must be repeatable (a one-shot generator drains on the first
-key and produces a different key next time), and integer-typed TypedArrays
-are keyed by their underlying bytes, which follow platform endianness
-(little-endian on effectively all modern targets).
+only up to that projection. One more sharp edge of the protocol: member
+iteration must be repeatable — a one-shot generator drains on the first
+key and produces a different key next time. And independently of the
+protocol, integer-typed TypedArrays are keyed by their underlying bytes,
+which follow platform endianness (little-endian on effectively all modern
+targets).
 
 ## Supported values
 
